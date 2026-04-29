@@ -1,0 +1,14 @@
+{
+  "name": "phoenix-goods-qa",
+  "version": "1.0.0",
+  "description": "Phoenix Goods QA Automation Harness - Post Purchase Tracking",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:report": "cucumber-js --format json:reports/results.json",
+    "dashboard": "node generate-dashboard.js",
+    "run-all": "cucumber-js --format json:reports/results.json | node generate-dashboard.js || node generate-dashboard.js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.0.0"
+  }
+}

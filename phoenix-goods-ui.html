@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phoenix Goods</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;0,900;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --surface2: #1c1c27;
+      --border: #2a2a3d; --accent: #e8c547; --accent2: #7c6af7;
+      --text: #e8e8f0; --text-muted: #6b6b85;
+      --pass: #4ade80; --fail: #f87171; --warn: #fb923c;
+      --font-display: 'Fraunces', serif; --font-mono: 'DM Mono', monospace;
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; overflow-x: hidden; }
+    .screen { display: none; min-height: 100vh; animation: fadeIn 0.25s ease; }
+    .screen.active { display: flex; flex-direction: column; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-family: var(--font-display); font-size: 22px; font-weight: 900; color: var(--accent); }
+    .nav-logo span { color: var(--text-muted); font-weight: 300; font-style: italic; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .nav-user { font-size: 11px; color: var(--text-muted); padding: 5px 12px; background: var(--surface2); border-radius: 20px; }
+
+    .btn { padding: 10px 22px; border: none; border-radius: 6px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; font-weight: 500; transition: all 0.2s; }
+    .btn-primary { background: var(--accent); color: #0a0a0f; }
+    .btn-primary:hover { background: #f0d060; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+    .btn-sm { padding: 7px 14px; font-size: 11px; }
+    .btn-full { width: 100%; }
+
+    .content { flex: 1; padding: 40px; max-width: 900px; margin: 0 auto; width: 100%; }
+    .content-sm { flex: 1; padding: 40px; max-width: 440px; margin: 0 auto; width: 100%; }
+
+    .page-header { margin-bottom: 28px; }
+    .page-eyebrow { font-size: 10px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+    .page-title { font-family: var(--font-display); font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+    .page-sub { font-size: 12px; color: var(--text-muted); }
+
+    .back-btn { background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; font-family: var(--font-mono); margin-bottom: 24px; display: inline-block; }
+    .back-btn:hover { color: var(--accent); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 26px; margin-bottom: 18px; }
+    .card-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin-bottom: 18px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 10px; color: var(--text-muted); margin-bottom: 7px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .form-input { width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 13px; }
+    .form-input:focus { outline: none; border-color: var(--accent); }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-select { width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 13px; cursor: pointer; }
+    .form-select:focus { outline: none; border-color: var(--accent); }
+
+    .notif { padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 12px; line-height: 1.6; }
+    .notif-success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--pass); }
+    .notif-error   { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--fail); }
+    .notif-warn    { background: rgba(251,146,60,0.1);  border: 1px solid rgba(251,146,60,0.3);  color: var(--warn); }
+    .notif-info    { background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.3); color: var(--accent2); }
+
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+    .link-btn { background: none; border: none; color: var(--accent); font-size: 11px; cursor: pointer; font-family: var(--font-mono); text-decoration: underline; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .product-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; cursor: pointer; transition: all 0.2s; }
+    .product-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+    .product-name { font-size: 13px; font-weight: 500; margin-bottom: 5px; }
+    .product-price { font-size: 20px; font-family: var(--font-display); font-weight: 600; color: var(--accent); }
+    .product-sku { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+    .product-stock { font-size: 10px; color: var(--pass); margin-top: 3px; }
+
+    .steps { display: flex; margin-bottom: 28px; }
+    .step { flex: 1; text-align: center; position: relative; }
+    .step::after { content: ''; position: absolute; top: 11px; left: 50%; width: 100%; height: 1px; background: var(--border); z-index: 0; }
+    .step:last-child::after { display: none; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-bottom: 5px; position: relative; z-index: 1; }
+    .step.active .step-num { background: var(--accent); border-color: var(--accent); color: #0a0a0f; }
+    .step.done .step-num { background: var(--pass); border-color: var(--pass); color: #0a0a0f; }
+    .step-label { font-size: 10px; color: var(--text-muted); }
+    .step.active .step-label { color: var(--accent); }
+
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .cart-item:last-child { border-bottom: none; }
+    .summary-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 12px; border-bottom: 1px solid var(--border); }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row-label { color: var(--text-muted); }
+    .coupon-row { display: flex; gap: 10px; }
+    .coupon-row .form-input { flex: 1; }
+
+    .checkout-option { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
+    .checkout-option:hover { border-color: var(--accent); }
+    .checkout-option-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+    .checkout-option-sub { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+    .order-item { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+    .order-item:hover { border-color: var(--accent2); }
+    .order-id { font-size: 13px; font-weight: 500; }
+    .order-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .order-badge { font-size: 10px; padding: 3px 10px; border-radius: 20px; }
+    .badge-transit { background: rgba(232,197,71,0.15); color: var(--accent); }
+    .badge-delivered { background: rgba(74,222,128,0.15); color: var(--pass); }
+
+    .timeline { padding: 4px 0; }
+    .timeline-item { display: flex; gap: 14px; padding: 10px 0; position: relative; }
+    .timeline-item:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 36px; width: 1px; height: calc(100% - 12px); background: var(--border); }
+    .timeline-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-top: 1px; }
+    .timeline-dot.done { background: var(--pass); color: #0a0a0f; }
+    .timeline-dot.active { background: var(--accent); color: #0a0a0f; }
+    .timeline-status { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .timeline-date { font-size: 11px; color: var(--text-muted); }
+
+    .address-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .address-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; cursor: pointer; transition: all 0.2s; font-size: 12px; }
+    .address-card:hover { border-color: var(--accent2); }
+    .address-card.selected { border-color: var(--accent); }
+    .address-card-name { font-weight: 500; margin-bottom: 3px; }
+    .address-card-detail { color: var(--text-muted); line-height: 1.5; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 600px) {
+      .product-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .address-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LANDING ══════════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <nav>
+    <div class="nav-logo">Phoenix<span>Goods</span></div>
+    <div class="nav-actions">
+      <button class="btn btn-primary btn-sm" onclick="goShop()">Shop Now</button>
+    </div>
+  </nav>
+  <div class="content-sm" style="margin-top:40px">
+    <div class="page-header">
+      <div class="page-eyebrow">Welcome</div>
+      <div class="page-title">Sign in.</div>
+      <div class="page-sub">Login to your account or shop as a guest.</div>
+    </div>
+    <div class="card">
+      <div id="landing-notif"></div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="l-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="l-password" type="password" placeholder="Your password">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLandingLogin()">Login →</button>
+      <div class="divider"></div>
+      <button class="btn btn-ghost btn-full" onclick="showScreen('screen-guest-tracking')">Continue as Guest — Track My Order</button>
+      <div style="text-align:center;margin-top:14px">
+        <span style="font-size:11px;color:var(--text-muted)">New here? </span>
+        <button class="link-btn" onclick="showScreen('screen-register')">Register for an account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REGISTER ═════════════════════════════════════════════ -->
+<div id="screen-register" class="screen">
+  <nav>
+    <div class="nav-logo">Phoenix<span>Goods</span></div>
+    <div class="nav-actions"><button class="btn btn-primary btn-sm" onclick="goShop()">Shop Now</button></div>
+  </nav>
+  <div class="content-sm">
+    <button class="back-btn" onclick="showScreen('screen-landing')">← Back to Login</button>
+    <div class="page-header">
+      <div class="page-eyebrow">New Account</div>
+      <div class="page-title">Register.</div>
+      <div class="page-sub">Create an account to save orders and addresses.</div>
+    </div>
+    <div class="card">
+      <div id="reg-notif"></div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="r-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="r-password" type="password" placeholder="Create a password">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input class="form-input" id="r-confirm" type="password" placeholder="Confirm password">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHOP ══════════════════════════════════════════════════ -->
+<div id="screen-shop" class="screen">
+  <nav>
+    <div class="nav-logo">Phoenix<span>Goods</span></div>
+    <div class="nav-actions">
+      <span class="nav-user" id="shop-user-label"></span>
+      <button class="btn btn-secondary btn-sm" id="cart-btn" onclick="showScreen('screen-cart')">Cart (0)</button>
+    </div>
+  </nav>
+  <div class="content">
+    <div class="page-header">
+      <div class="page-eyebrow">Checkout — Step 1 of 4</div>
+      <div class="page-title">Browse Products</div>
+    </div>
+    <div class="steps">
+      <div class="step active"><div class="step-num">1</div><div class="step-label">Browse</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-label">Cart</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-label">Shipping</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-label">Payment</div></div>
+    </div>
+    <div id="shop-notif"></div>
+    <div class="product-grid" id="product-grid"></div>
+    <button class="btn btn-primary" id="view-cart-btn" style="display:none" onclick="showScreen('screen-cart')">View Cart →</button>
+  </div>
+</div>
+
+<!-- ══ CART ══════════════════════════════════════════════════ -->
+<div id="screen-cart" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content">
+    <button class="back-btn" onclick="showScreen('screen-shop')">← Continue Shopping</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Checkout — Step 2 of 4</div>
+      <div class="page-title">Your Cart</div>
+    </div>
+    <div class="steps">
+      <div class="step done"><div class="step-num">✓</div><div class="step-label">Browse</div></div>
+      <div class="step active"><div class="step-num">2</div><div class="step-label">Cart</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-label">Shipping</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-label">Payment</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-title">Items</div>
+          <div id="cart-items"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Coupon Code</div>
+          <div id="coupon-notif"></div>
+          <div class="coupon-row">
+            <input class="form-input" id="coupon-input" placeholder="Enter coupon code">
+            <button class="btn btn-secondary" onclick="applyCoupon()">Apply</button>
+          </div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text-muted)">Try: CODE10 · EXPIRED10 · DISABLED10</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Order Summary</div>
+        <div id="cart-summary"></div>
+        <div style="margin-top:18px">
+          <button class="btn btn-primary btn-full" onclick="showScreen('screen-shipping')">Proceed to Shipping →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHIPPING ══════════════════════════════════════════════ -->
+<div id="screen-shipping" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content">
+    <button class="back-btn" onclick="showScreen('screen-cart')">← Back to Cart</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Checkout — Step 3 of 4</div>
+      <div class="page-title">Shipping Address</div>
+    </div>
+    <div class="steps">
+      <div class="step done"><div class="step-num">✓</div><div class="step-label">Browse</div></div>
+      <div class="step done"><div class="step-num">✓</div><div class="step-label">Cart</div></div>
+      <div class="step active"><div class="step-num">3</div><div class="step-label">Shipping</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-label">Payment</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div id="saved-addresses-section"></div>
+        <div class="card">
+          <div class="card-title">Enter Address</div>
+          <div class="form-group">
+            <label class="form-label">State</label>
+            <select class="form-select" id="shipping-state" onchange="updateShipping()">
+              <option value="">Select state</option>
+              <option value="MN">Minnesota (MN)</option>
+              <option value="CA">California (CA)</option>
+              <option value="TX">Texas (TX)</option>
+              <option value="NY">New York (NY)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Street Address</label>
+            <input class="form-input" id="shipping-street" placeholder="123 Main St">
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input class="form-input" id="shipping-city" placeholder="Minneapolis">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Order Summary</div>
+        <div id="shipping-summary"></div>
+        <div style="margin-top:18px">
+          <button class="btn btn-primary btn-full" onclick="proceedToPayment()">Proceed to Payment →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHECKOUT OPTIONS ══════════════════════════════════════ -->
+<div id="screen-checkout-options" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content-sm">
+    <button class="back-btn" onclick="showScreen('screen-shipping')">← Back to Shipping</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Almost There</div>
+      <div class="page-title">How would you like to continue?</div>
+    </div>
+    <div class="checkout-option" onclick="showScreen('screen-guest-email')">
+      <div class="checkout-option-title">🛒 Continue as Guest</div>
+      <div class="checkout-option-sub">Complete your order without an account. We will ask for your email so you can track your order later.</div>
+    </div>
+    <div class="checkout-option" onclick="showCoRegister()">
+      <div class="checkout-option-title">👤 Register for an Account</div>
+      <div class="checkout-option-sub">Save your order history and addresses. Guest orders with this email will be linked automatically.</div>
+    </div>
+    <div class="checkout-option" onclick="showScreen('screen-co-login')">
+      <div class="checkout-option-title">🔑 Login to Existing Account</div>
+      <div class="checkout-option-sub">Already have an account? Login to attach this order to your profile.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GUEST EMAIL ════════════════════════════════════════════ -->
+<div id="screen-guest-email" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content-sm">
+    <button class="back-btn" onclick="showScreen('screen-checkout-options')">← Back</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Guest Checkout</div>
+      <div class="page-title">Your email.</div>
+      <div class="page-sub">We need your email to send your order confirmation and so you can track your order later.</div>
+    </div>
+    <div class="card">
+      <div id="guest-email-notif"></div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="guest-email-input" type="email" placeholder="your@email.com">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doGuestEmail()">Continue to Payment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHECKOUT REGISTER ═════════════════════════════════════ -->
+<div id="screen-co-register" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content-sm">
+    <button class="back-btn" onclick="showScreen('screen-checkout-options')">← Back</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Create Account</div>
+      <div class="page-title">Register.</div>
+    </div>
+    <div class="card">
+      <div id="co-reg-notif"></div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="co-r-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="co-r-pass" type="password" placeholder="Create a password">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doCoRegister()">Register and Pay →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHECKOUT LOGIN ═════════════════════════════════════════ -->
+<div id="screen-co-login" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content-sm">
+    <button class="back-btn" onclick="showScreen('screen-checkout-options')">← Back</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Login</div>
+      <div class="page-title">Welcome back.</div>
+    </div>
+    <div class="card">
+      <div id="co-login-notif"></div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" id="co-l-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="co-l-pass" type="password" placeholder="Your password">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doCoLogin()">Login and Pay →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAYMENT ═══════════════════════════════════════════════ -->
+<div id="screen-payment" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content">
+    <button class="back-btn" onclick="showScreen('screen-shipping')">← Back to Shipping</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Checkout — Step 4 of 4</div>
+      <div class="page-title">Payment</div>
+    </div>
+    <div class="steps">
+      <div class="step done"><div class="step-num">✓</div><div class="step-label">Browse</div></div>
+      <div class="step done"><div class="step-num">✓</div><div class="step-label">Cart</div></div>
+      <div class="step done"><div class="step-num">✓</div><div class="step-label">Shipping</div></div>
+      <div class="step active"><div class="step-num">4</div><div class="step-label">Payment</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Payment Details</div>
+        <div id="payment-notif"></div>
+        <div class="form-group">
+          <label class="form-label">Card Number</label>
+          <input class="form-input" id="pay-card" placeholder="Enter card number">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Expiry</label><input class="form-input" placeholder="MM/YY"></div>
+          <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="123"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px">
+          Demo card: <span style="color:var(--pass)">4111 1111 1111 1111</span>
+        </div>
+        <button class="btn btn-primary btn-full" id="pay-btn" onclick="processPayment()">Place Order →</button>
+        <div id="pay-loading" style="display:none;text-align:center;padding:16px 0">
+          <div style="display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:8px"></div>
+          <div style="font-size:12px;color:var(--text-muted)">Processing payment...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Order Summary</div>
+        <div id="payment-summary"></div>
+        <div id="preserved-msg" style="display:none;margin-top:12px">
+          <div class="notif notif-info">✓ Cart and shipping preserved after payment failure</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRMATION ══════════════════════════════════════════ -->
+<div id="screen-confirmation" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content-sm" style="text-align:center;padding-top:60px">
+    <div style="font-size:56px;margin-bottom:20px">✅</div>
+    <div class="page-title" style="margin-bottom:10px">Order Confirmed!</div>
+    <div id="conf-details"></div>
+    <div style="margin-top:20px">
+      <div class="notif notif-success">📧 Confirmation email sent</div>
+      <div class="notif notif-info">📦 Order sent to fulfillment center. Tracking available once shipped.</div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="showScreen('screen-landing')">Home</button>
+      <button class="btn btn-secondary" onclick="goShop()">Shop More</button>
+      <button class="btn btn-primary" id="view-orders-btn" style="display:none" onclick="showDashboard()">My Orders</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ═════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <nav>
+    <div class="nav-logo">Phoenix<span>Goods</span></div>
+    <div class="nav-actions">
+      <span class="nav-user" id="dash-user"></span>
+      <button class="btn btn-secondary btn-sm" onclick="goShop()">Shop Now</button>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="content">
+    <div class="page-header">
+      <div class="page-eyebrow">Account</div>
+      <div class="page-title">Your Orders</div>
+    </div>
+    <div id="dash-orders"></div>
+  </div>
+</div>
+
+<!-- ══ ORDER DETAIL ══════════════════════════════════════════ -->
+<div id="screen-order-detail" class="screen">
+  <nav>
+    <div class="nav-logo">Phoenix<span>Goods</span></div>
+    <div class="nav-actions"><button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button></div>
+  </nav>
+  <div class="content">
+    <button class="back-btn" onclick="showDashboard()">← Order History</button>
+    <div id="order-detail-content"></div>
+  </div>
+</div>
+
+<!-- ══ GUEST TRACKING ════════════════════════════════════════ -->
+<div id="screen-guest-tracking" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content-sm">
+    <button class="back-btn" onclick="showScreen('screen-landing')">← Back</button>
+    <div class="page-header">
+      <div class="page-eyebrow">Order Tracking</div>
+      <div class="page-title">Track your order.</div>
+      <div class="page-sub">Enter your order number and email address.</div>
+    </div>
+    <div class="card">
+      <div id="gt-notif"></div>
+      <div class="form-group">
+        <label class="form-label">Order Number</label>
+        <input class="form-input" id="gt-order" placeholder="e.g. ORD-1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" id="gt-email" placeholder="your@email.com">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doGuestTracking()">Track Order →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TRACKING RESULT ═══════════════════════════════════════ -->
+<div id="screen-tracking-result" class="screen">
+  <nav><div class="nav-logo">Phoenix<span>Goods</span></div></nav>
+  <div class="content">
+    <button class="back-btn" onclick="showScreen('screen-guest-tracking')">← Track Another</button>
+    <div id="tracking-result-content"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const App = {
+  users: [],
+  orders: [],
+  counter: 0,
+  currentUser: null,
+  guestEmail: null,
+  cart: { items: [], shippingAddress: null, coupon: null },
+
+  inventory: {
+    'SKU-001':        { name: 'Phoenix T-Shirt',  price: 29.99, stock: 10 },
+    'SKU-ELIG-001':   { name: 'Phoenix Hoodie',   price: 59.99, stock: 5  },
+    'SKU-NOELIG-002': { name: 'Phoenix Cap',      price: 19.99, stock: 8  }
+  },
+
+  coupons: {
+    'CODE10':    { discount: 0.10, status: 'active',   skus: ['SKU-ELIG-001'] },
+    'EXPIRED10': { discount: 0.10, status: 'expired',  skus: ['SKU-ELIG-001'] },
+    'DISABLED10':{ discount: 0.15, status: 'disabled', skus: ['SKU-ELIG-001'] }
+  },
+
+  rates: {
+    'MN': { ship: 5.99,  tax: 0.0875 },
+    'CA': { ship: 12.99, tax: 0.0725 },
+    'TX': { ship: 9.99,  tax: 0.0625 },
+    'NY': { ship: 14.99, tax: 0.08   }
+  },
+
+  nextId() { return 'ORD-' + (++this.counter); },
+
+  totals() {
+    const sub = this.cart.items.reduce((s,i) => s + i.price * i.quantity, 0);
+    let disc = 0;
+    if (this.cart.coupon) {
+      const c = this.coupons[this.cart.coupon];
+      if (c && c.status === 'active') {
+        disc = this.cart.items
+          .filter(i => c.skus.includes(i.sku))
+          .reduce((s,i) => s + i.price * i.quantity * c.discount, 0);
+      }
+    }
+    const r = this.cart.shippingAddress
+      ? (this.rates[this.cart.shippingAddress.state] || { ship:0, tax:0 })
+      : { ship:0, tax:0 };
+    const tax = (sub - disc) * r.tax;
+    const total = sub - disc + r.ship + tax;
+    return { sub: sub.toFixed(2), disc: disc.toFixed(2), ship: r.ship.toFixed(2), tax: tax.toFixed(2), total: total.toFixed(2), hasDisc: disc > 0 };
+  },
+
+  login(email, pass) {
+    const u = this.users.find(u => u.email === email && u.password === pass);
+    if (!u) return { ok: false, msg: 'Invalid email or password.' };
+    this.currentUser = u;
+    return { ok: true };
+  },
+
+  logout() { this.currentUser = null; this.guestEmail = null; this.cart = { items:[], shippingAddress:null, coupon:null }; },
+
+  register(email, pass) {
+    if (this.users.find(u => u.email === email)) return { ok: false, msg: 'Account already exists with this email.' };
+    const u = { email, password: pass, orders: [], savedAddresses: [] };
+    // Link any guest orders placed with this exact email
+    const linked = this.orders.filter(o => o.email === email && o.userType === 'guest');
+    linked.forEach(o => {
+      o.userType = 'registered';
+      u.orders.push(o.id);
+    });
+    this.users.push(u);
+    this.currentUser = u;
+    // Also update guestEmail so payment uses registered email
+    this.guestEmail = null;
+    return { ok: true, linked: linked.length };
+  },
+
+  addToCart(sku) {
+    const item = this.inventory[sku];
+    if (!item || item.stock === 0) return false;
+    const ex = this.cart.items.find(i => i.sku === sku);
+    if (ex) ex.quantity++;
+    else this.cart.items.push({ sku, name: item.name, price: item.price, quantity: 1 });
+    return true;
+  },
+
+  applyCoupon(code) {
+    const c = this.coupons[code.toUpperCase()];
+    if (!c) return { ok: false, msg: 'Invalid coupon code.' };
+    if (c.status === 'expired') return { ok: false, msg: 'This coupon has expired.' };
+    if (c.status === 'disabled') return { ok: false, msg: 'This coupon has been disabled by an administrator.' };
+    if (!this.cart.items.some(i => c.skus.includes(i.sku))) return { ok: false, msg: 'No eligible items in cart for this coupon.' };
+    this.cart.coupon = code.toUpperCase();
+    return { ok: true, msg: `Coupon applied — ${Math.round(c.discount*100)}% off eligible items.` };
+  },
+
+  pay(card, email, userType) {
+    if (card.replace(/\s/g,'') !== '4111111111111111') {
+      return { ok: false, cartSaved: true, shipSaved: !!this.cart.shippingAddress, msg: 'Payment declined. Please check your card details and try again. Your cart and shipping info have been preserved.' };
+    }
+    const id = this.nextId();
+    const t = this.totals();
+    const order = {
+      id, email,
+      userType: userType || 'guest',
+      items: [...this.cart.items],
+      address: this.cart.shippingAddress ? { ...this.cart.shippingAddress } : null,
+      coupon: this.cart.coupon,
+      total: parseFloat(t.total),
+      status: 'In Transit',
+      date: new Date().toLocaleDateString(),
+      timeline: [
+        { status: 'Order Placed', date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString() },
+        { status: 'In Transit',   date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString() }
+      ]
+    };
+    this.orders.push(order);
+    if (this.currentUser) this.currentUser.orders.push(id);
+    this.cart = { items:[], shippingAddress:null, coupon:null };
+    return { ok: true, id, order };
+  },
+
+  lookup(email, id) {
+    const o = this.orders.find(o => o.id === id && o.email === email);
+    return o ? { found: true, order: o } : { found: false };
+  },
+
+  getOrder(id) { return this.orders.find(o => o.id === id); }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 'screen-cart') renderCart();
+  if (id === 'screen-shipping') renderShipping();
+  if (id === 'screen-payment') renderSummary('payment-summary');
+}
+
+function notif(id, type, msg) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = `<div class="notif notif-${type}">${msg}</div>`;
+}
+
+function clearNotif(id) { const el = document.getElementById(id); if (el) el.innerHTML = ''; }
+
+function summaryHtml() {
+  const t = App.totals();
+  return `
+    <div class="summary-row"><span class="summary-row-label">Subtotal</span><span>$${t.sub}</span></div>
+    ${t.hasDisc ? `<div class="summary-row"><span class="summary-row-label" style="color:var(--pass)">Discount</span><span style="color:var(--pass)">-$${t.disc}</span></div>` : ''}
+    <div class="summary-row"><span class="summary-row-label">Shipping</span><span>$${t.ship}</span></div>
+    <div class="summary-row"><span class="summary-row-label">Tax</span><span>$${t.tax}</span></div>
+    <div class="summary-row" style="padding-top:10px;border-top:1px solid var(--border)">
+      <span style="font-size:14px;font-weight:500">Total</span>
+      <span style="color:var(--accent);font-family:var(--font-display);font-size:20px">$${t.total}</span>
+    </div>`;
+}
+
+function renderSummary(id) { const el = document.getElementById(id); if (el) el.innerHTML = summaryHtml(); }
+
+function timelineHtml(timeline) {
+  return timeline.map((t, i) => {
+    const last = i === timeline.length - 1;
+    return `<div class="timeline-item">
+      <div class="timeline-dot ${last ? 'active' : 'done'}">${last ? '●' : '✓'}</div>
+      <div><div class="timeline-status">${t.status}</div><div class="timeline-date">${t.date} ${t.time||''}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function orderDetailHtml(order) {
+  return `
+    <div class="page-header">
+      <div class="page-eyebrow">Order Tracking</div>
+      <div class="page-title">${order.id}</div>
+      <div class="page-sub">Placed ${order.date} · $${order.total.toFixed(2)} · ${order.userType}</div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">Tracking Timeline</div><div class="timeline">${timelineHtml(order.timeline)}</div></div>
+      <div class="card">
+        <div class="card-title">Items</div>
+        ${order.items.map(i => `<div class="summary-row"><span class="summary-row-label">${i.name} ×${i.quantity}</span><span>$${(i.price*i.quantity).toFixed(2)}</span></div>`).join('')}
+        <div class="summary-row" style="padding-top:10px">
+          <span style="font-weight:500">Total</span>
+          <span style="color:var(--accent);font-family:var(--font-display);font-size:18px">$${order.total.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+
+function doLandingLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-password').value.trim();
+  const r = App.login(email, pass);
+  if (!r.ok) { notif('landing-notif','error',r.msg); return; }
+  showDashboard();
+}
+
+function doRegister() {
+  const email   = document.getElementById('r-email').value.trim();
+  const pass    = document.getElementById('r-password').value.trim();
+  const confirm = document.getElementById('r-confirm').value.trim();
+  if (!email || !pass) { notif('reg-notif','error','Please fill in all fields.'); return; }
+  if (pass !== confirm) { notif('reg-notif','error','Passwords do not match.'); return; }
+  const r = App.register(email, pass);
+  if (!r.ok) { notif('reg-notif','error',r.msg); return; }
+  const msg = r.linked > 0 ? `Account created! ${r.linked} guest order(s) linked.` : 'Account created successfully!';
+  notif('reg-notif','success',msg);
+  setTimeout(() => showDashboard(), 1200);
+}
+
+function doLogout() { App.logout(); showScreen('screen-landing'); }
+
+// ── SHOP ──────────────────────────────────────────────────────
+
+function goShop() {
+  App.cart = { items:[], shippingAddress:null, coupon:null };
+  App.guestEmail = null;
+  const label = document.getElementById('shop-user-label');
+  label.textContent = App.currentUser ? App.currentUser.email : 'Guest';
+  document.getElementById('view-cart-btn').style.display = 'none';
+  clearNotif('shop-notif');
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = Object.entries(App.inventory).map(([sku, item]) => `
+    <div class="product-card" onclick="addToCart('${sku}')">
+      <div class="product-name">${item.name}</div>
+      <div class="product-price">$${item.price.toFixed(2)}</div>
+      <div class="product-sku">${sku}</div>
+      <div class="product-stock">In Stock (${item.stock})</div>
+    </div>`).join('');
+  updateCartBtn();
+  showScreen('screen-shop');
+}
+
+function addToCart(sku) {
+  App.addToCart(sku);
+  clearNotif('shop-notif');
+  notif('shop-notif','success',`${App.inventory[sku].name} added to cart.`);
+  updateCartBtn();
+  document.getElementById('view-cart-btn').style.display = 'block';
+}
+
+function updateCartBtn() {
+  const count = App.cart.items.reduce((s,i) => s+i.quantity, 0);
+  document.getElementById('cart-btn').textContent = `Cart (${count})`;
+}
+
+// ── CART ──────────────────────────────────────────────────────
+
+function renderCart() {
+  const items = App.cart.items;
+  document.getElementById('cart-items').innerHTML = items.length === 0
+    ? '<div style="color:var(--text-muted);font-size:13px">Your cart is empty.</div>'
+    : items.map(i => `
+        <div class="cart-item">
+          <div><div style="font-size:13px;font-weight:500">${i.name}</div><div style="font-size:11px;color:var(--text-muted)">${i.sku} · Qty ${i.quantity}</div></div>
+          <div style="color:var(--accent);font-family:var(--font-display)">$${(i.price*i.quantity).toFixed(2)}</div>
+        </div>`).join('');
+  renderSummary('cart-summary');
+}
+
+function applyCoupon() {
+  const code = document.getElementById('coupon-input').value.trim();
+  if (!code) return;
+  const r = App.applyCoupon(code);
+  notif('coupon-notif', r.ok ? 'success' : 'error', r.msg);
+  if (r.ok) renderCart();
+}
+
+// ── SHIPPING ──────────────────────────────────────────────────
+
+function renderShipping() {
+  const user = App.currentUser;
+  const sec = document.getElementById('saved-addresses-section');
+  if (user && user.savedAddresses && user.savedAddresses.length > 0) {
+    sec.innerHTML = `<div class="card"><div class="card-title">Saved Addresses</div><div class="address-list">
+      ${user.savedAddresses.map((a,i) => `
+        <div class="address-card ${i===0?'selected':''}" id="acard-${i}" onclick="selectAddr(${i})">
+          <div class="address-card-name">${a.label}</div>
+          <div class="address-card-detail">${a.street}<br>${a.city}, ${a.state}</div>
+        </div>`).join('')}
+    </div></div>`;
+    selectAddr(0);
+  } else { sec.innerHTML = ''; }
+  renderSummary('shipping-summary');
+}
+
+function selectAddr(i) {
+  document.querySelectorAll('.address-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('acard-'+i);
+  if (card) card.classList.add('selected');
+  const a = App.currentUser.savedAddresses[i];
+  App.cart.shippingAddress = { ...a };
+  document.getElementById('shipping-state').value = a.state;
+  document.getElementById('shipping-street').value = a.street;
+  document.getElementById('shipping-city').value = a.city;
+  renderSummary('shipping-summary');
+}
+
+function updateShipping() {
+  const state  = document.getElementById('shipping-state').value;
+  const street = document.getElementById('shipping-street').value;
+  const city   = document.getElementById('shipping-city').value;
+  if (state) { App.cart.shippingAddress = { state, street, city }; renderSummary('shipping-summary'); }
+}
+
+function proceedToPayment() {
+  if (!App.cart.shippingAddress || !App.cart.shippingAddress.state) { alert('Please select a shipping address.'); return; }
+  if (!App.currentUser) { showScreen('screen-checkout-options'); }
+  else { showScreen('screen-payment'); renderSummary('payment-summary'); }
+}
+
+// ── CHECKOUT OPTIONS ──────────────────────────────────────────
+
+function proceedAsGuest() { showScreen('screen-guest-email'); }
+
+function doGuestEmail() {
+  const email = document.getElementById('guest-email-input').value.trim();
+  if (!email || !email.includes('@')) { notif('guest-email-notif','error','Please enter a valid email address.'); return; }
+  App.guestEmail = email;
+  showScreen('screen-payment');
+  renderSummary('payment-summary');
+}
+
+function showCoRegister() {
+  showScreen('screen-co-register');
+  // Pre-fill email with guest email if available
+  if (App.guestEmail) {
+    document.getElementById('co-r-email').value = App.guestEmail;
+  }
+}
+
+function doCoRegister() {
+  const email = document.getElementById('co-r-email').value.trim();
+  const pass  = document.getElementById('co-r-pass').value.trim();
+  if (!email || !pass) { notif('co-reg-notif','error','Please fill in all fields.'); return; }
+  const r = App.register(email, pass);
+  if (!r.ok) { notif('co-reg-notif','error',r.msg); return; }
+  const msg = r.linked > 0
+    ? `Account created! ${r.linked} previous guest order(s) linked to your account. Proceeding to payment...`
+    : 'Account created! Proceeding to payment...';
+  notif('co-reg-notif','success',msg);
+  setTimeout(() => { showScreen('screen-payment'); renderSummary('payment-summary'); }, 1200);
+}
+
+function doCoLogin() {
+  const email = document.getElementById('co-l-email').value.trim();
+  const pass  = document.getElementById('co-l-pass').value.trim();
+  const r = App.login(email, pass);
+  if (!r.ok) { notif('co-login-notif','error',r.msg); return; }
+  notif('co-login-notif','success','Logged in! Proceeding to payment...');
+  setTimeout(() => { showScreen('screen-payment'); renderSummary('payment-summary'); }, 800);
+}
+
+// ── PAYMENT ───────────────────────────────────────────────────
+
+function processPayment() {
+  const card  = document.getElementById('pay-card').value.trim();
+  const email = App.currentUser ? App.currentUser.email : (App.guestEmail || 'guest@email.com');
+  const utype = App.currentUser ? 'registered' : 'guest';
+  clearNotif('payment-notif');
+
+  // Show loading, hide button
+  document.getElementById('pay-btn').style.display = 'none';
+  document.getElementById('pay-loading').style.display = 'block';
+
+  setTimeout(() => {
+    // Hide loading, show button again
+    document.getElementById('pay-btn').style.display = 'block';
+    document.getElementById('pay-loading').style.display = 'none';
+
+    const r = App.pay(card, email, utype);
+
+    if (!r.ok) {
+      notif('payment-notif','error', r.msg);
+      if (r.shipSaved) document.getElementById('preserved-msg').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('conf-details').innerHTML = `
+      <div style="font-size:14px;color:var(--text-muted);margin-bottom:6px">
+        Order <strong style="color:var(--accent)">${r.id}</strong> placed successfully.
+      </div>
+      <div style="font-size:12px;color:var(--text-muted)">
+        Total <strong style="color:var(--text)">$${r.order.total.toFixed(2)}</strong> · ${r.order.userType}
+      </div>`;
+
+    const vBtn = document.getElementById('view-orders-btn');
+    vBtn.style.display = App.currentUser ? 'inline-block' : 'none';
+    document.getElementById('preserved-msg').style.display = 'none';
+    showScreen('screen-confirmation');
+  }, 3000);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+
+function showDashboard() {
+  const user = App.currentUser;
+  document.getElementById('dash-user').textContent = user.email;
+  const orders = user.orders.map(id => App.getOrder(id)).filter(Boolean).reverse();
+  const container = document.getElementById('dash-orders');
+  if (orders.length === 0) {
+    container.innerHTML = '<div class="card"><div style="color:var(--text-muted);font-size:13px">No orders yet. <button class="link-btn" onclick="goShop()">Start shopping</button></div></div>';
+  } else {
+    container.innerHTML = orders.map(o => `
+      <div class="order-item" onclick="viewOrder('${o.id}')">
+        <div>
+          <div class="order-id">${o.id}</div>
+          <div class="order-meta">${o.date} · $${o.total.toFixed(2)}</div>
+        </div>
+        <span class="order-badge ${o.status==='Delivered'?'badge-delivered':'badge-transit'}">${o.status}</span>
+      </div>`).join('');
+  }
+  showScreen('screen-dashboard');
+}
+
+function viewOrder(id) {
+  const order = App.getOrder(id);
+  if (!order) return;
+  document.getElementById('order-detail-content').innerHTML = orderDetailHtml(order);
+  showScreen('screen-order-detail');
+}
+
+// ── GUEST TRACKING ────────────────────────────────────────────
+
+function doGuestTracking() {
+  const id    = document.getElementById('gt-order').value.trim().toUpperCase();
+  const email = document.getElementById('gt-email').value.trim().toLowerCase();
+  clearNotif('gt-notif');
+  if (!id || !email) { notif('gt-notif','warn','Please enter both order number and email.'); return; }
+  const r = App.lookup(email, id);
+  if (!r.found) { notif('gt-notif','error','Order not found. Please verify your order number and email and try again.'); return; }
+  document.getElementById('tracking-result-content').innerHTML = orderDetailHtml(r.order);
+  showScreen('screen-tracking-result');
+}
+</script>
+</body>
+</html>

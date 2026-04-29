@@ -1,0 +1,748 @@
+[
+  {
+    "description": "  As a Phoenix Goods customer\n  I want to complete checkout, apply coupons, and track my orders\n  So that I have a seamless shopping experience",
+    "elements": [
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;st-003-registered-user-selects-a-saved-shipping-address-during-checkout",
+        "keyword": "Scenario",
+        "line": 6,
+        "name": "ST-003 Registered user selects a saved shipping address during checkout",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 7,
+            "name": "a registered customer with email \"reg@email.com\" and password \"Pass123\" has two saved addresses",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:21"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 490700
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 8,
+            "name": "the customer has item \"SKU-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:28"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 146000
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 9,
+            "name": "the customer proceeds to checkout and selects their first saved address",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:85"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 67000
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 10,
+            "name": "the selected address is populated into the shipping section",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:157"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 54100
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 11,
+            "name": "the checkout advances without requiring the user to re-enter address data",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:161"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 120000
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;st-004-order-total-updates-immediately-after-shipping-address-change",
+        "keyword": "Scenario",
+        "line": 13,
+        "name": "ST-004 Order total updates immediately after shipping address change",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 14,
+            "name": "a registered customer with email \"reg@email.com\" and password \"Pass123\" has item \"SKU-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:32"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 95500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 15,
+            "name": "the shipping address is set to state \"MN\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:39"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 97899
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 16,
+            "name": "the customer changes the shipping address to state \"CA\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:90"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 91799
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 17,
+            "name": "the order total is immediately recalculated",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:166"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 69999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 18,
+            "name": "the new total differs from the original total",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:170"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 47900
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;st-005-customer-retries-payment-after-failure-without-re-entering-shipping-details",
+        "keyword": "Scenario",
+        "line": 20,
+        "name": "ST-005 Customer retries payment after failure without re-entering shipping details",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 21,
+            "name": "a registered customer with email \"reg@email.com\" and password \"Pass123\" has item \"SKU-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:32"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 119100
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 22,
+            "name": "the shipping address is set to state \"MN\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:39"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 35900
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 23,
+            "name": "the customer submits a declined payment method",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:102"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 114699
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 24,
+            "name": "a payment error message is displayed",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:174"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 54699
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 25,
+            "name": "the cart items and shipping information are preserved",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:180"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 37500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 26,
+            "name": "the customer submits a valid payment method",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:113"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 803600
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 27,
+            "name": "the order is successfully placed",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:186"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 48200
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;st-006-successful-checkout-sends-confirmation-email-within-three-minutes",
+        "keyword": "Scenario",
+        "line": 29,
+        "name": "ST-006 Successful checkout sends confirmation email within three minutes",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 30,
+            "name": "a registered customer with email \"reg@email.com\" and password \"Pass123\" has item \"SKU-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:32"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 51799
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 31,
+            "name": "the shipping address is set to state \"MN\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:39"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 33700
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 32,
+            "name": "the customer submits a valid payment method",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:113"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 48100
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 33,
+            "name": "the order is successfully placed",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:186"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 16899
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 34,
+            "name": "a confirmation email is sent to \"reg@email.com\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:190"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 59799
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 35,
+            "name": "the confirmation email is sent within three minutes",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:197"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 65499
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;st-007-disabled-coupon-code-is-rejected-at-checkout",
+        "keyword": "Scenario",
+        "line": 37,
+        "name": "ST-007 Disabled coupon code is rejected at checkout",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 38,
+            "name": "a registered customer with email \"reg@email.com\" and password \"Pass123\" has item \"SKU-ELIG-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:32"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 47500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 39,
+            "name": "the customer has a previously completed order \"ORD-HIST-001\" that used coupon \"CODE10\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:51"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 86799
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 40,
+            "name": "the customer applies coupon code \"DISABLED10\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:125"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 91300
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 41,
+            "name": "the coupon is rejected",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:203"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 44999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 42,
+            "name": "an error message is displayed to the customer",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:207"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 46299
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 43,
+            "name": "the previously completed order \"ORD-HIST-001\" coupon discount remains intact",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:211"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 77400
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;ns-003-expired-coupon-code-is-rejected-with-expiration-message",
+        "keyword": "Scenario",
+        "line": 45,
+        "name": "NS-003 Expired coupon code is rejected with expiration message",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 46,
+            "name": "a registered customer with email \"reg@email.com\" and password \"Pass123\" has item \"SKU-ELIG-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:32"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 87700
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 47,
+            "name": "the customer applies coupon code \"EXPIRED10\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:125"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 35599
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 48,
+            "name": "the coupon is rejected",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:203"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 22800
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 49,
+            "name": "the message indicates the coupon has expired",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:216"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 53699
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;ra-005-guest-enters-wrong-order-number-when-attempting-to-view-tracking",
+        "keyword": "Scenario",
+        "line": 52,
+        "name": "RA-005 Guest enters wrong order number when attempting to view tracking",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 53,
+            "name": "a guest customer completed checkout with email \"guest@email.com\" and order \"ORD-005\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:63"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 101299
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 54,
+            "name": "the guest enters email \"guest@email.com\" and incorrect order number \"ORD-999\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:129"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 88099
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 55,
+            "name": "the user is notified the order was not found and prompted to try again",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:231"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 31999
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;ra-008-guest-orders-successfully-link-after-registration-with-same-email",
+        "keyword": "Scenario",
+        "line": 57,
+        "name": "RA-008 Guest orders successfully link after registration with same email",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 58,
+            "name": "a guest customer completed checkout with email \"guest@email.com\" and order \"ORD-008\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:63"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 58199
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 59,
+            "name": "the guest registers with the same email \"guest@email.com\" and password \"Pass123\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:133"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 113200
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 60,
+            "name": "order \"ORD-008\" is linked and visible in the registered account",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:235"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 84600
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;ab-002-guest-checkout-with-valid-card-payment",
+        "keyword": "Scenario",
+        "line": 62,
+        "name": "AB-002 Guest checkout with valid card payment",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 63,
+            "name": "a guest customer has item \"SKU-001\" in their cart",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:68"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 87600
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 64,
+            "name": "the shipping address is set to state \"MN\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:39"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 35300
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 65,
+            "name": "the guest customer submits a valid card payment with email \"guest@email.com\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:139"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 79200
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 66,
+            "name": "the order is successfully placed",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:186"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 20700
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 67,
+            "name": "a confirmation email is sent to \"guest@email.com\"",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:190"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 34899
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "phoenix-goods-e-commerce-platform;st-008-marketing-analyst-views-guest-checkout-metrics",
+        "keyword": "Scenario",
+        "line": 69,
+        "name": "ST-008 Marketing analyst views guest checkout metrics",
+        "steps": [
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 70,
+            "name": "guest checkout activity exists in the system",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:75"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 51199
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 71,
+            "name": "a marketing analyst accesses the guest checkout report",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:149"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39199
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 72,
+            "name": "the system displays the number of users who selected guest checkout",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:240"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 66599,
+              "error_message": "Error: ST-008 FAIL: Analytics data was not returned\n    at World.<anonymous> (C:\\Users\\alduh\\Desktop\\Exam 2 part 2\\phoenix-goods-qa\\features\\step_definitions\\tracking.steps.js:241:72)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 73,
+            "name": "the system displays the number of users who completed guest checkout",
+            "match": {
+              "location": "features\\step_definitions\\tracking.steps.js:245"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "phoenix-goods-e-commerce-platform",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "Phoenix Goods E-Commerce Platform",
+    "tags": [],
+    "uri": "features\\tracking.feature"
+  }
+]

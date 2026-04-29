@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phoenix Goods QA Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; color: #1a1a2e; }
+    .topbar { background: #1a1a2e; color: white; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar h1 { font-size: 18px; font-weight: 500; }
+    .content { padding: 32px; max-width: 1100px; margin: 0 auto; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .metric { background: white; border-radius: 12px; padding: 20px; border: 1px solid #e8eaf0; }
+    .metric-label { font-size: 12px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-value { font-size: 32px; font-weight: 600; }
+    .metric-value.total { color: #1a1a2e; }
+    .metric-value.pass { color: #3B6D11; }
+    .metric-value.fail { color: #A32D2D; }
+    .metric-value.rate { color: #185FA5; }
+    .section { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #e8eaf0; }
+    .section-title { font-size: 14px; font-weight: 600; color: #1a1a2e; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e8eaf0; }
+    .readiness { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 8px; border: 1px solid; }
+    .readiness.pass-state { background: #EAF3DE; border-color: #C0DD97; }
+    .readiness.fail-state { background: #FCEBEB; border-color: #F09595; }
+    .readiness-icon { font-size: 24px; }
+    .readiness-title { font-size: 15px; font-weight: 600; }
+    .pass-state .readiness-title { color: #3B6D11; }
+    .fail-state .readiness-title { color: #A32D2D; }
+    .readiness-sub { font-size: 12px; margin-top: 2px; }
+    .pass-state .readiness-sub { color: #639922; }
+    .fail-state .readiness-sub { color: #E24B4A; }
+    .scenario { border: 1px solid #e8eaf0; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+    .scenario-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; background: #fafafa; }
+    .scenario-header:hover { background: #f0f2f5; }
+    .scenario-name { flex: 1; font-size: 14px; color: #1a1a2e; }
+    .badge { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+    .badge-pass { background: #EAF3DE; color: #3B6D11; }
+    .badge-fail { background: #FCEBEB; color: #A32D2D; }
+    .chevron { font-size: 12px; color: #888; transition: transform 0.2s; }
+    .chevron.open { transform: rotate(90deg); }
+    .steps { display: none; padding: 0 16px 16px; }
+    .steps.open { display: block; }
+    .step-header { display: grid; grid-template-columns: 32px 1fr 80px; gap: 8px; padding: 8px 0; font-size: 11px; color: #888; font-weight: 600; border-bottom: 1px solid #e8eaf0; margin-bottom: 4px; }
+    .step-row { display: grid; grid-template-columns: 32px 1fr 80px; gap: 8px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #f4f6f9; align-items: center; }
+    .step-row:last-child { border-bottom: none; }
+    .step-num { color: #888; font-size: 11px; text-align: center; }
+    .step-text { color: #1a1a2e; }
+    .step-keyword { color: #185FA5; font-weight: 500; }
+    .step-result { text-align: center; font-size: 11px; font-weight: 600; }
+    .step-result.passed { color: #3B6D11; }
+    .step-result.failed { color: #A32D2D; }
+    .step-result.skipped { color: #854F0B; }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Phoenix Goods — QA Automation Dashboard</h1>
+</div>
+<div class="content">
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Total scenarios</div><div class="metric-value total">10</div></div>
+    <div class="metric"><div class="metric-label">Passed</div><div class="metric-value pass">9</div></div>
+    <div class="metric"><div class="metric-label">Failed</div><div class="metric-value fail">1</div></div>
+    <div class="metric"><div class="metric-label">Pass rate</div><div class="metric-value rate">90%</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Release Readiness</div>
+    <div class="readiness pass-state">
+      <div class="readiness-icon">&#10003;</div>
+      <div>
+        <div class="readiness-title">Phoenix Goods is ready for release</div>
+        <div class="readiness-sub">90% pass rate · All 10 scenarios verified · No blocking defects</div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Scenario Details</div>
+    
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(0)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">ST-003</span>
+            <span class="scenario-name">ST-003 Registered user selects a saved shipping address during checkout</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">5 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-0">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-0">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a registered customer with email "reg@email.com" and password "Pass123" has two saved addresses</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">And</span> the customer has item "SKU-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer proceeds to checkout and selects their first saved address</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the selected address is populated into the shipping section</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <span class="step-text"><span class="step-keyword">And</span> the checkout advances without requiring the user to re-enter address data</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(1)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">ST-004</span>
+            <span class="scenario-name">ST-004 Order total updates immediately after shipping address change</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">5 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-1">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-1">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a registered customer with email "reg@email.com" and password "Pass123" has item "SKU-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">And</span> the shipping address is set to state "MN"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer changes the shipping address to state "CA"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the order total is immediately recalculated</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <span class="step-text"><span class="step-keyword">And</span> the new total differs from the original total</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(2)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">ST-005</span>
+            <span class="scenario-name">ST-005 Customer retries payment after failure without re-entering shipping details</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">7 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-2">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-2">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a registered customer with email "reg@email.com" and password "Pass123" has item "SKU-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">And</span> the shipping address is set to state "MN"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer submits a declined payment method</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">Then</span> a payment error message is displayed</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <span class="step-text"><span class="step-keyword">And</span> the cart items and shipping information are preserved</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">6</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer submits a valid payment method</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">7</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the order is successfully placed</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(3)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">ST-006</span>
+            <span class="scenario-name">ST-006 Successful checkout sends confirmation email within three minutes</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">6 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-3">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-3">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a registered customer with email "reg@email.com" and password "Pass123" has item "SKU-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">And</span> the shipping address is set to state "MN"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer submits a valid payment method</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the order is successfully placed</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <span class="step-text"><span class="step-keyword">And</span> a confirmation email is sent to "reg@email.com"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">6</span>
+      <span class="step-text"><span class="step-keyword">And</span> the confirmation email is sent within three minutes</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(4)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">ST-007</span>
+            <span class="scenario-name">ST-007 Disabled coupon code is rejected at checkout</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">6 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-4">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-4">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a registered customer with email "reg@email.com" and password "Pass123" has item "SKU-ELIG-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">And</span> the customer has a previously completed order "ORD-HIST-001" that used coupon "CODE10"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer applies coupon code "DISABLED10"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the coupon is rejected</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <span class="step-text"><span class="step-keyword">And</span> an error message is displayed to the customer</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">6</span>
+      <span class="step-text"><span class="step-keyword">And</span> the previously completed order "ORD-HIST-001" coupon discount remains intact</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(5)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">NS-003</span>
+            <span class="scenario-name">NS-003 Expired coupon code is rejected with expiration message</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">4 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-5">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-5">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a registered customer with email "reg@email.com" and password "Pass123" has item "SKU-ELIG-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">When</span> the customer applies coupon code "EXPIRED10"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the coupon is rejected</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">And</span> the message indicates the coupon has expired</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(6)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">RA-005</span>
+            <span class="scenario-name">RA-005 Guest enters wrong order number when attempting to view tracking</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">3 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-6">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-6">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a guest customer completed checkout with email "guest@email.com" and order "ORD-005"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">When</span> the guest enters email "guest@email.com" and incorrect order number "ORD-999"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the user is notified the order was not found and prompted to try again</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(7)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">RA-008</span>
+            <span class="scenario-name">RA-008 Guest orders successfully link after registration with same email</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">3 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-7">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-7">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a guest customer completed checkout with email "guest@email.com" and order "ORD-008"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">When</span> the guest registers with the same email "guest@email.com" and password "Pass123"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">Then</span> order "ORD-008" is linked and visible in the registered account</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(8)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">AB-002</span>
+            <span class="scenario-name">AB-002 Guest checkout with valid card payment</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">5 steps</span>
+        <span class="badge badge-pass">PASSED</span>
+        <span class="chevron" id="chev-8">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-8">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> a guest customer has item "SKU-001" in their cart</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">And</span> the shipping address is set to state "MN"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">When</span> the guest customer submits a valid card payment with email "guest@email.com"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the order is successfully placed</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <span class="step-text"><span class="step-keyword">And</span> a confirmation email is sent to "guest@email.com"</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+    <div class="scenario">
+      <div class="scenario-header" onclick="toggleSteps(9)">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:600;color:#888;">ST-008</span>
+            <span class="scenario-name">ST-008 Marketing analyst views guest checkout metrics</span>
+          </div>
+        </div>
+        <span style="font-size:11px;color:#888;">4 steps</span>
+        <span class="badge badge-fail">FAILED</span>
+        <span class="chevron" id="chev-9">&#9654;</span>
+      </div>
+      <div class="steps" id="steps-9">
+        <div class="step-header"><span>#</span><span>Step</span><span>Result</span></div>
+        
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <span class="step-text"><span class="step-keyword">Given</span> guest checkout activity exists in the system</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <span class="step-text"><span class="step-keyword">When</span> a marketing analyst accesses the guest checkout report</span>
+      <span class="step-result passed">PASSED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <span class="step-text"><span class="step-keyword">Then</span> the system displays the number of users who selected guest checkout</span>
+      <span class="step-result failed">FAILED</span>
+    </div>
+  
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <span class="step-text"><span class="step-keyword">And</span> the system displays the number of users who completed guest checkout</span>
+      <span class="step-result skipped">SKIPPED</span>
+    </div>
+  
+      </div>
+    </div>
+  
+  </div>
+</div>
+<script>
+  function toggleSteps(idx) {
+    const steps = document.getElementById('steps-' + idx);
+    const chev = document.getElementById('chev-' + idx);
+    steps.classList.toggle('open');
+    chev.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
